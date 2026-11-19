@@ -29,7 +29,6 @@ function getDatabaseDump() {
     $output .= "-- ============================================\n\n";
     $output .= "SET FOREIGN_KEY_CHECKS=0;\n\n";
     
-    // Get all tables
     $tables = [];
     $result = $conn->query("SHOW TABLES");
     if ($result) {
@@ -39,7 +38,6 @@ function getDatabaseDump() {
     }
     
     foreach ($tables as $table) {
-        // Create table structure
         $resStructure = $conn->query("SHOW CREATE TABLE `$table`");
         if ($resStructure) {
             $rowStructure = $resStructure->fetch_row();
@@ -47,7 +45,6 @@ function getDatabaseDump() {
             $output .= $rowStructure[1] . ";\n\n";
         }
         
-        // Dump rows
         $resRows = $conn->query("SELECT * FROM `$table`");
         if ($resRows) {
             $numFields = $resRows->field_count;
@@ -74,7 +71,6 @@ function getDatabaseDump() {
     return $output;
 }
 
-// 2. Initialize ZIP Archive
 $zip = new ZipArchive();
 $tmpFile = tempnam(sys_get_temp_dir(), 'dfms_bk_') . '.zip';
 
@@ -83,11 +79,9 @@ if ($zip->open($tmpFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
     exit("Could not initialize ZIP package creation.");
 }
 
-// 3. Compile and add database dump to ZIP
 $dbSql = getDatabaseDump();
 $zip->addFromString('database_schema_and_records.sql', $dbSql);
 
-// 4. Archive uploaded documents folder
 $uploadsDir = __DIR__ . '/../../secure_uploads';
 if (is_dir($uploadsDir)) {
     $files = new RecursiveIteratorIterator(
@@ -111,14 +105,12 @@ if ($zip->status !== ZIPARCHIVE::ER_OK) {
     exit("ZIP compilation failed.");
 }
 
-// 5. Audit Logging - industry-standard audit logging
 SecurityUtils::logSecurityEvent('system_backup_generated', [
     'user_id' => $_SESSION['user_id'],
     'file_size' => filesize($tmpFile),
     'ip_address' => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1'
 ]);
 
-// Update settings with last backup date
 $settings_file = __DIR__ . '/../config/settings.json';
 if (file_exists($settings_file)) {
     $settings = json_decode(file_get_contents($settings_file), true) ?? [];
@@ -126,7 +118,6 @@ if (file_exists($settings_file)) {
     file_put_contents($settings_file, json_encode($settings, JSON_PRETTY_PRINT));
 }
 
-// 6. Stream file to browser
 header('Content-Type: application/zip');
 header('Content-Disposition: attachment; filename="dfms_backup_' . date('Y_m_d_His') . '.zip"');
 header('Content-Length: ' . filesize($tmpFile));

@@ -40,7 +40,6 @@ function logMigration(string $logFile, string $message): void {
 logMigration($migrationLog, "Starting DFMS Storage Migration (" . ($isDryRun ? "DRY-RUN" : "LIVE") . ")...");
 logMigration($migrationLog, "Target STORAGE_ROOT: {$storageRoot}");
 
-// Query all documents
 $query = "SELECT d.id, d.user_id, d.document_name, d.file_name, d.file_path, d.file_hash, 
                  d.department_id, d.level, u.session, dept.code as dept_code
           FROM documents d
@@ -64,7 +63,6 @@ while ($doc = $result->fetch_assoc()) {
     $docId = (int)$doc['id'];
     $currentPath = $doc['file_path'];
 
-    // Find physical file on disk
     $candidates = [
         $storageRoot . '/' . ltrim($currentPath, '/'),
         $repoRoot . '/' . ltrim($currentPath, '/'),
@@ -107,7 +105,6 @@ while ($doc = $result->fetch_assoc()) {
 
     $target = StoragePathResolver::resolveStoragePath($session, $deptCode, $level, $hmacHash, $ext);
 
-    // Check if already in the new layout
     if ($currentPath === $target['relative'] && $sourceFile === realpath($target['absolute'])) {
         logMigration($migrationLog, "[SKIP] Document ID #{$docId} already in canonical sharded location: {$target['relative']}");
         $skipped++;
@@ -121,7 +118,6 @@ while ($doc = $result->fetch_assoc()) {
         continue;
     }
 
-    // Execute move
     if (!copy($sourceFile, $target['absolute'])) {
         logMigration($migrationLog, "[ERROR] Failed to copy Document ID #{$docId} to destination: {$target['absolute']}");
         continue;
@@ -137,7 +133,6 @@ while ($doc = $result->fetch_assoc()) {
         continue;
     }
 
-    // Update database record
     $stmt = $conn->prepare("UPDATE documents SET file_path = ?, file_hash = ? WHERE id = ?");
     if ($stmt) {
         $stmt->bind_param("ssi", $target['relative'], $plainHash, $docId);

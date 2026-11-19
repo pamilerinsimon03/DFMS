@@ -2,7 +2,6 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../models/User.php';
 
-// Check if user is logged in and is a student
 if (!isset($_SESSION['user_id']) || User::isAdmin($_SESSION['user_id'])) {
     header("Location: /public/index.php");
     exit();
@@ -12,15 +11,13 @@ $user = User::getById($_SESSION['user_id']);
 $message = '';
 $message_type = '';
 
-// Check if profile needs mandatory update (within 48 hours of account creation)
+// Mandatory profile update window: 48 hours from creation
 $account_created = strtotime($user['created_at']);
 $current_time = time();
 $hours_since_creation = ($current_time - $account_created) / 3600;
 $requires_mandatory_update = $hours_since_creation <= 48;
 
-// Handle profile update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_profile') {
-    // Validate CSRF token
     requireCSRFToken();
     
     $full_name = trim($_POST['full_name'] ?? '');
@@ -35,7 +32,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $emergency_contact_phone = trim($_POST['emergency_contact_phone'] ?? '');
     $emergency_contact_relationship = trim($_POST['emergency_contact_relationship'] ?? '');
     
-    // Validate required fields
     $required_fields = ['full_name', 'email', 'phone_number', 'date_of_birth', 'gender', 'state_of_origin', 'marital_status', 'address'];
     $missing_fields = [];
     
@@ -52,7 +48,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $message = 'Please enter a valid email address.';
         $message_type = 'error';
     } else {
-        // Update profile
         $update_data = [
             'full_name' => $full_name,
             'email' => $email,
@@ -71,7 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         if (User::updateStudentProfile($user['id'], $update_data)) {
             $message = 'Profile updated successfully!';
             $message_type = 'success';
-            // Refresh user data
             $user = User::getById($_SESSION['user_id']);
             $requires_mandatory_update = false; // Profile has been updated
         } else {
@@ -81,7 +75,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
 }
 
-// Page setup
 $page_title = 'Profile';
 $active_page = 'profile';
 $css_files = ['dashboard.css', 'student_profile.css'];

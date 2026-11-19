@@ -7,19 +7,15 @@ if (!isset($_SESSION['user_id']) || !User::isAdmin($_SESSION['user_id'])) {
     exit();
 }
 
-// Get departments for the template
 $departments = User::getAllDepartments();
 
-// Set headers for CSV download
 header('Content-Type: text/csv');
 header('Content-Disposition: attachment; filename="student_import_template.csv"');
 header('Cache-Control: no-cache, must-revalidate');
 header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
 
-// Create output stream
 $output = fopen('php://output', 'w');
 
-// Write CSV headers
 fputcsv($output, [
     'matric_number',
     'full_name', 
@@ -32,7 +28,6 @@ fputcsv($output, [
     'email'
 ]);
 
-// Write example rows
 fputcsv($output, [
     'U123456',
     'John Doe',
@@ -69,7 +64,6 @@ fputcsv($output, [
     'mike.johnson@student.edu'
 ]);
 
-// Write department reference
 fputcsv($output, []); // Empty row
 fputcsv($output, ['Department Reference:']);
 fputcsv($output, ['department_id', 'department_name']);

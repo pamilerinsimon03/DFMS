@@ -46,14 +46,12 @@ $adminPass = $argv[5] ?? null;
 $adminName = $argv[6] ?? null;
 $adminEmail = $argv[7] ?? null;
 
-// 1. Create Parent Faculty First
 $stmt = $conn->prepare("INSERT INTO faculties (name, code) VALUES (?, ?) ON DUPLICATE KEY UPDATE name=VALUES(name)");
 $stmt->bind_param("ss", $facultyName, $facultyCode);
 if (!$stmt->execute()) {
     die("Failed to create faculty: " . $stmt->error . "\n");
 }
 
-// Get Faculty ID
 $facRes = $conn->query("SELECT id FROM faculties WHERE code = '" . $conn->real_escape_string($facultyCode) . "'");
 $faculty = $facRes ? $facRes->fetch_assoc() : null;
 
@@ -64,7 +62,6 @@ if (!$faculty) {
 $facultyId = (int)$faculty['id'];
 echo "SUCCESS: Parent Faculty created/updated: '{$facultyName}' (ID: {$facultyId}, Code: {$facultyCode})\n";
 
-// 2. Map Departments to Faculty (Optional)
 if (!empty($rawDeptIds)) {
     $departmentIds = array_map('intval', explode(',', $rawDeptIds));
     $mapStmt = $conn->prepare("INSERT IGNORE INTO faculty_departments (faculty_id, department_id) VALUES (?, ?)");
@@ -77,7 +74,6 @@ if (!empty($rawDeptIds)) {
     }
 }
 
-// 3. Create Faculty Admin User (Optional)
 if ($adminMatric && $adminPass && $adminName) {
     $passHash = password_hash($adminPass, PASSWORD_DEFAULT);
     $adminStmt = $conn->prepare("INSERT INTO users (matric_number, password, full_name, email, role, is_admin, faculty_id) VALUES (?, ?, ?, ?, 'faculty_admin', 1, ?) ON DUPLICATE KEY UPDATE full_name=VALUES(full_name), role='faculty_admin', is_admin=1, faculty_id=VALUES(faculty_id)");
