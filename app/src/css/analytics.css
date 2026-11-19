@@ -7,6 +7,9 @@
     box-sizing: border-box;
     max-height: calc(100vh - 84px);
     overflow-y: auto;
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
 }
 
 /* Glassmorphic Cards Styling */
@@ -204,6 +207,13 @@
     color: #4b5563;
     font-family: 'Poppins', sans-serif;
     vertical-align: middle;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.audit-table td:nth-child(2) {
+    max-width: 420px;
+    word-break: break-all;
 }
 
 .audit-table tr:last-child td {

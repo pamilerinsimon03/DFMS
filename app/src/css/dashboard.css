@@ -214,6 +214,8 @@ html, body {
     display: flex;
     flex-direction: column;
     background-color: #FCFCFC;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .header {
@@ -1017,6 +1019,9 @@ html, body {
     }
     .main-content {
         margin-left: 300px;
+        width: calc(100% - 300px);
+        max-width: calc(100% - 300px);
+        min-width: 0;
     }
     .mobile-menu-btn {
         display: none;

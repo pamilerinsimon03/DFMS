@@ -307,6 +307,10 @@
   }
   .main-content {
     margin-left: 300px;
+    width: calc(100% - 300px);
+    max-width: calc(100% - 300px);
+    min-width: 0;
+    box-sizing: border-box;
   }
 }
 

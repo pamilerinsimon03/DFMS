@@ -175,7 +175,7 @@
                     </div>
                 </div>
                 <div class="card-actions">
-                    <a href="/app/controllers/student_profile.php" class="btn btn-secondary">Update Profile</a>
+                    <a href="/app/controllers/profile.php" class="btn btn-secondary">Update Profile</a>
                 </div>
             </div>
         </div>
