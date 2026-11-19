@@ -95,14 +95,12 @@ class SecurityUtils {
 
         if ($conn) {
             try {
-                // Clean up expired hits
                 $cleanStmt = $conn->prepare("DELETE FROM rate_limits WHERE key_hash = ? AND timestamp < ?");
                 if ($cleanStmt) {
                     $cleanStmt->bind_param("si", $key, $cutoff);
                     $cleanStmt->execute();
                 }
 
-                // Count active hits
                 $countStmt = $conn->prepare("SELECT COUNT(*) as hit_count FROM rate_limits WHERE key_hash = ?");
                 if ($countStmt) {
                     $countStmt->bind_param("s", $key);
@@ -114,7 +112,6 @@ class SecurityUtils {
                     }
                 }
 
-                // Record hit
                 $insertStmt = $conn->prepare("INSERT INTO rate_limits (key_hash, timestamp) VALUES (?, ?)");
                 if ($insertStmt) {
                     $insertStmt->bind_param("si", $key, $now);

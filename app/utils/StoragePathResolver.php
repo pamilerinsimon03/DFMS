@@ -170,7 +170,6 @@ class StoragePathResolver
     {
         $storageRoot = self::getStorageRoot();
         
-        // Strip leading slash or dot components
         $normalizedRelative = ltrim(str_replace(['\\', '//'], '/', $relativePath), '/');
         
         // Check for directory traversal sequences
@@ -178,7 +177,6 @@ class StoragePathResolver
             throw new InvalidArgumentException("Path traversal sequence detected in file path.");
         }
 
-        // Check if file exists directly under storageRoot
         $fullPath = $storageRoot . '/' . $normalizedRelative;
         if (file_exists($fullPath)) {
             self::assertContainedInRoot($fullPath, $storageRoot);

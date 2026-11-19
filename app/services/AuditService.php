@@ -271,7 +271,7 @@ class AuditService
             $storedEntry = (string)($row['entry_hash'] ?? '');
             $timestamp = (string)($row['timestamp'] ?? $row['created_at'] ?? '');
 
-            // 1. Verify previous hash chaining
+            // Verify previous hash chaining
             if ($storedPrev !== $expectedPrev) {
                 return [
                     'valid'         => false,
@@ -284,7 +284,7 @@ class AuditService
                 ];
             }
 
-            // 2. Reconstruct canonical JSON
+            // Reconstruct canonical JSON
             $canonicalData = [
                 'action'     => (string)($row['action'] ?? $row['event_type'] ?? ''),
                 'details'    => (string)($row['details'] ?? $row['event_description'] ?? ''),
@@ -300,7 +300,7 @@ class AuditService
             $canonicalJson = self::buildCanonicalJson($canonicalData);
             $recalculatedHash = self::computeEntryHash($storedPrev, $canonicalJson);
 
-            // 3. Verify entry hash integrity
+            // Verify entry hash integrity
             if ($storedEntry !== $recalculatedHash) {
                 return [
                     'valid'         => false,

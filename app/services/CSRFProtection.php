@@ -56,17 +56,17 @@ class CSRFProtection
      */
     public static function extractToken(): ?string
     {
-        // 1. Check X-CSRF-TOKEN HTTP header
+        // Check HTTP header
         if (!empty($_SERVER['HTTP_X_CSRF_TOKEN'])) {
             return (string)$_SERVER['HTTP_X_CSRF_TOKEN'];
         }
 
-        // 2. Check form field in $_POST
+        // Check form field
         if (!empty($_POST['csrf_token']) && is_string($_POST['csrf_token'])) {
             return (string)$_POST['csrf_token'];
         }
 
-        // 3. Check JSON request payload
+        // Check JSON payload
         $raw = @file_get_contents('php://input');
         if (!empty($raw)) {
             $json = json_decode($raw, true);

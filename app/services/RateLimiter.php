@@ -57,7 +57,7 @@ class RateLimiter
      */
     public static function checkHit(string $key, int $limit, int $window = self::WINDOW_SECONDS, ?mysqli $dbConn = null): bool
     {
-        // 1. Try Redis
+        // Redis store
         $redis = self::getRedis();
         if ($redis) {
             try {
@@ -84,7 +84,7 @@ class RateLimiter
             }
         }
 
-        // 2. Database Fallback (rate_limits table)
+        // Database fallback (rate_limits table)
         global $conn;
         $db = $dbConn ?? $conn;
 
@@ -146,12 +146,12 @@ class RateLimiter
         $limit = $isAuthEndpoint ? self::AUTH_LIMIT : self::GENERAL_LIMIT;
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
 
-        // 1. Enforce per-IP limit
+        // Enforce per-IP limit
         if (!self::checkHit("ip:{$ip}", $limit, self::WINDOW_SECONDS, $dbConn)) {
             self::emitExceededResponse($ip, null, $limit);
         }
 
-        // 2. Enforce per-user limit if user is identified
+        // Enforce per-user limit when identified
         $userIdentifier = null;
         if (!empty($_SESSION['user_id'])) {
             $userIdentifier = 'uid:' . $_SESSION['user_id'];
