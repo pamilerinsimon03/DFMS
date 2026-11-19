@@ -1,7 +1,6 @@
 const initAdmin = () => {
     // Action dropdown logic is handled by event delegation at the bottom of this file
 
-    // close dropdown on outside click
     document.addEventListener('click', () => {
         // This is also handled by the delegated listener at the bottom
     });
@@ -113,7 +112,6 @@ const initAdmin = () => {
                      return; 
                  }
 
-                 // Update Search Param
                  currentUrl.searchParams.set('search', searchTerm);
                  
                  // Apply Overrides (filter inputs)
@@ -162,7 +160,6 @@ const initAdmin = () => {
                              }
                         }
                         
-                        // Update Search Info (X results found)
                         if (window.location.pathname.includes('verifications.php')) {
                             const uploadsTabs = document.querySelector('.uploads-tabs');
                             if (uploadsTabs) {
@@ -193,7 +190,6 @@ const initAdmin = () => {
                              }
                         }
 
-                        // Update URL without reload
                         const newUrl = new URL(window.location.href);
                         newUrl.searchParams.set('search', searchTerm);
                         Object.keys(paramsOverride).forEach(key => {
@@ -289,11 +285,8 @@ const initAdmin = () => {
     
     if (!window.adminActionLogicAtttached) {
         document.body.addEventListener('click', function (e) {
-            // Find all action menu contents that are currently active
             const openMenus = document.querySelectorAll('.action-menu-content.active');
-            // Check if the click is on an action button
             const actionButton = e.target.closest('.action-btn');
-            // If the click is on an action button
             if (actionButton) {
                 e.preventDefault(); // Prevent any default link behavior
                 const menuContent = actionButton.nextElementSibling;
@@ -312,7 +305,6 @@ const initAdmin = () => {
                     }
                 }
             } else {
-                // If the click is outside an action button and its menu, close all open menus.
                 if (!e.target.closest('.action-menu-content')) {
                     document.querySelectorAll('.action-menu-content').forEach(menu => {
                         menu.classList.remove('active');

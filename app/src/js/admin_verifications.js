@@ -10,7 +10,6 @@ document.addEventListener('click', (e) => {
         const menuContent = actionMenu ? actionMenu.querySelector('.action-menu-content') : null;
         
         if (menuContent) {
-            // Close all other action menus
             document.querySelectorAll('.action-menu-content').forEach(content => {
                 if (content !== menuContent) {
                     content.classList.remove('active');
@@ -30,7 +29,6 @@ document.addEventListener('click', (e) => {
         return;
     }
 
-    // Close menus when clicking outside
     if (!e.target.closest('.action-menu-content')) {
         document.querySelectorAll('.action-menu-content').forEach(content => {
             content.classList.remove('active');
@@ -40,7 +38,6 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Enhanced filter form functionality
     const filterForm = document.getElementById('filter-sort-form');
     if (filterForm) {
         const filterInputs = filterForm.querySelectorAll('select, input[type="text"]');

@@ -263,7 +263,6 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation();
             const dropdown = profileBtn.querySelector('.profile-dropdown');
             if (dropdown) {
-                // Close notification dropdown if open
                 const notifDropdown = document.querySelector('.notifications-dropdown');
                 if (notifDropdown) notifDropdown.style.display = 'none';
 
@@ -282,7 +281,6 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation();
             const dropdown = notifBtn.querySelector('.notifications-dropdown');
             if (dropdown) {
-                // Close profile dropdown if open
                 const profileDropdown = document.querySelector('.profile-dropdown');
                 if (profileDropdown) profileDropdown.classList.remove('active');
 

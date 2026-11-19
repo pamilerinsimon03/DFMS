@@ -20,15 +20,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     tabs.forEach(tab => {
         tab.addEventListener('click', () => {
-            // Deactivate all tabs
             tabs.forEach(t => t.classList.remove('active'));
-            // Activate clicked tab
             tab.classList.add('active');
 
             const selectedStatus = tab.getAttribute('data-tab');
             updateDownloadBtn(selectedStatus);
 
-            // Filter documents
             docRows.forEach(row => {
                 const docStatus = row.getAttribute('data-status');
                 if (selectedStatus === 'all' || docStatus === selectedStatus) {
@@ -40,10 +37,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // on click, navigate to our new download‐all endpoint
     downloadBtn.addEventListener('click', () => {
         const status = downloadBtn.getAttribute('data-status');
-        // URL encode status
         const urlStatus = encodeURIComponent(status);
         window.location.href = `/app/controllers/download_all_documents.php`
                             + `?user_id=${studentId}&status=${urlStatus}`;
@@ -55,10 +50,8 @@ document.addEventListener('DOMContentLoaded', function () {
         toggle.addEventListener('click', function (e) {
         e.stopPropagation(); // don’t let the global click‐handler immediately close it
         const wrapper = this.closest('.dropdown-wrapper');
-        // close any others
         document.querySelectorAll('.dropdown-wrapper.open')
                 .forEach(w => w !== wrapper && w.classList.remove('open'));
-        // toggle this one
         wrapper.classList.toggle('open');
         });
     });
