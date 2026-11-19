@@ -7,8 +7,7 @@ set -e  # Exit on any error
 
 echo "🔒 DFMS Security Fixes Deployment Script"
 echo "========================================"
-echo "Note: All security fixes have already been implemented in the codebase."
-echo "This script validates the implementation and sets up the environment."
+echo "Validating environment configuration and deployment settings..."
 echo ""
 
 # Colors for output
@@ -36,13 +35,11 @@ if [ "$EUID" -eq 0 ]; then
 fi
 
 echo ""
-echo "Step 1: Validate Security Implementation"
-echo "----------------------------------------"
-echo "All security fixes have been pre-implemented in the codebase."
-echo "This script will validate the implementation and set up the environment."
+echo "Step 1: Check environment prerequisites"
+echo "---------------------------------------"
 echo ""
 
-echo "Step 2: Backup existing files (if needed)"
+echo "Step 2: Backup configuration files (if needed)"
 echo "----------------------------------------"
 
 # Create backup directory
@@ -57,7 +54,7 @@ cp .gitignore "$BACKUP_DIR/" 2>/dev/null || print_warning "Could not backup .git
 print_status "Backup created in $BACKUP_DIR"
 
 echo ""
-echo "Step 2: Set up environment variables"
+echo "Step 3: Set up environment variables"
 echo "-----------------------------------"
 
 # Check if .env file exists
@@ -75,7 +72,7 @@ else
 fi
 
 echo ""
-echo "Step 3: Create secure directories"
+echo "Step 4: Create secure directories"
 echo "--------------------------------"
 
 # Create secure uploads directory
@@ -93,7 +90,7 @@ mkdir -p app/utils
 print_status "Created app/utils directory"
 
 echo ""
-echo "Step 4: Set proper file permissions"
+echo "Step 5: Set proper file permissions"
 echo "----------------------------------"
 
 # Set secure permissions for directories
@@ -113,7 +110,7 @@ print_status "Set configuration file permissions"
 chmod 644 app/logs/*.log 2>/dev/null || print_warning "No log files to set permissions"
 
 echo ""
-echo "Step 5: Database security updates"
+echo "Step 6: Database security updates"
 echo "--------------------------------"
 
 # Check if database connection works
@@ -126,7 +123,7 @@ else
 fi
 
 echo ""
-echo "Step 6: Security validation"
+echo "Step 7: Security validation"
 echo "-------------------------"
 
 # Check for hardcoded credentials
@@ -162,7 +159,7 @@ else
 fi
 
 echo ""
-echo "Step 7: Create maintenance cron job"
+echo "Step 8: Create maintenance cron job"
 echo "----------------------------------"
 
 # Create cron job for security maintenance
@@ -175,7 +172,7 @@ echo "To add it, run: crontab -e"
 echo "Then add the line above"
 
 echo ""
-echo "Step 8: Final security checklist"
+echo "Step 9: Final security checklist"
 echo "-------------------------------"
 
 echo "Please verify the following:"
@@ -189,7 +186,7 @@ echo "7. Privacy policy is accessible"
 echo "8. Data subject rights portal is functional"
 
 echo ""
-echo "Step 9: Testing recommendations"
+echo "Step 10: Testing recommendations"
 echo "------------------------------"
 
 echo "Run these tests to validate security fixes:"
