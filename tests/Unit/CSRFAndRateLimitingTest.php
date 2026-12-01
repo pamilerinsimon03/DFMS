@@ -82,7 +82,8 @@ class CSRFAndRateLimitingTest extends TestCase
         $php = PHP_BINARY;
         $logoutScript = realpath(__DIR__ . '/../../app/controllers/logout.php');
 
-        $cmd = "\"{$php}\" -r \"\$_SERVER['REQUEST_METHOD'] = 'GET'; \$_SERVER['SCRIPT_NAME'] = '/app/controllers/logout.php'; require '{$logoutScript}';\" 2>&1";
+        $inlineCode = "\$_SERVER['REQUEST_METHOD'] = 'GET'; \$_SERVER['SCRIPT_NAME'] = '/app/controllers/logout.php'; require " . var_export($logoutScript, true) . ";";
+        $cmd = escapeshellarg($php) . ' -r ' . escapeshellarg($inlineCode) . ' 2>&1';
         $out = [];
         $code = 0;
         exec($cmd, $out, $code);

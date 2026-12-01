@@ -898,9 +898,9 @@ class Document
         try {
             $sql = "
                 INSERT INTO documents
-                  (public_id, user_id, document_name, file_name, file_path, file_hash, status, file_scan_status, level, semester, program_type, mode, department_id, created_at)
+                  (public_id, user_id, document_name, file_name, file_path, file_hash, upload_date, status, file_scan_status, level, semester, program_type, mode, department_id, created_at)
                 VALUES
-                  (?, ?, ?, ?, ?, ?, 'Pending Quality Check', 'pending', ?, ?, ?, ?, ?, NOW())
+                  (?, ?, ?, ?, ?, ?, CURDATE(), 'Pending Quality Check', 'pending', ?, ?, ?, ?, ?, NOW())
             ";
             $stmt = $conn->prepare($sql);
             if (!$stmt) {

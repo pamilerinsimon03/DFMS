@@ -84,7 +84,7 @@ class CredentialHygieneTest extends TestCase
 
     public function testActivationTokenIsStrictlySingleUse(): void
     {
-        $matric = 'TEST_REUSE_' . time();
+        $matric = 'REUSE_' . time();
         $studentData = [
             'matric_number' => $matric,
             'full_name'     => 'Reuse Test Candidate',

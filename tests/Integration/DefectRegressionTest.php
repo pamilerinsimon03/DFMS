@@ -158,8 +158,8 @@ class DefectRegressionTest extends TestCase
         foreach ($statuses as $st) {
             $publicId = Document::generateUUID();
             $stmt = $this->db->prepare("
-                INSERT INTO documents (public_id, user_id, document_name, file_path, file_hash, status, created_at)
-                VALUES (?, ?, ?, 'secure_uploads/dummy.pdf', 'abc123hash', ?, NOW())
+                INSERT INTO documents (public_id, user_id, document_name, file_name, file_path, file_hash, upload_date, status, created_at)
+                VALUES (?, ?, ?, 'dummy.pdf', 'secure_uploads/dummy.pdf', 'abc123hash', CURDATE(), ?, NOW())
             ");
             $docName = 'Doc ' . $st;
             $stmt->bind_param("siss", $publicId, $this->testUserId, $docName, $st);
@@ -258,10 +258,10 @@ class DefectRegressionTest extends TestCase
         // Insert rejected document record
         $publicId = Document::generateUUID();
         $stmt = $this->db->prepare("
-            INSERT INTO documents (public_id, user_id, document_name, file_path, file_hash, status, created_at)
-            VALUES (?, ?, 'Old Certificate', ?, 'oldhash123', 'Rejected', NOW())
+            INSERT INTO documents (public_id, user_id, document_name, file_name, file_path, file_hash, upload_date, status, created_at)
+            VALUES (?, ?, 'Old Certificate', ?, ?, 'oldhash123', CURDATE(), 'Rejected', NOW())
         ");
-        $stmt->bind_param("sis", $publicId, $this->testUserId, $oldRelPath);
+        $stmt->bind_param("siss", $publicId, $this->testUserId, $oldFileName, $oldRelPath);
         $stmt->execute();
         $docId = $stmt->insert_id;
         $this->createdDocIds[] = $docId;

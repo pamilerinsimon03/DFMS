@@ -198,8 +198,8 @@ class NDPAComplianceTest extends TestCase
         // 2. Insert expired non-core document (Medical Fitness Certificate uploaded 1200 days ago, limit is 1095 days)
         $publicIdNonCore = Document::generateUUID();
         $stmt = $this->db->prepare("
-            INSERT INTO documents (public_id, user_id, document_name, file_path, file_hash, upload_date, status, file_scan_status)
-            VALUES (?, ?, 'Medical Fitness Certificate', ?, 'fakehash123', DATE_SUB(NOW(), INTERVAL 1200 DAY), 'Approved', 'clean')
+            INSERT INTO documents (public_id, user_id, document_name, file_name, file_path, file_hash, upload_date, status, file_scan_status)
+            VALUES (?, ?, 'Medical Fitness Certificate', 'test_medical_record.pdf', ?, 'fakehash123', DATE_SUB(NOW(), INTERVAL 1200 DAY), 'Approved', 'clean')
         ");
         $stmt->bind_param("sis", $publicIdNonCore, $this->testUserId, $nonCoreRelPath);
         $stmt->execute();
@@ -216,8 +216,8 @@ class NDPAComplianceTest extends TestCase
 
         $publicIdCore = Document::generateUUID();
         $stmt = $this->db->prepare("
-            INSERT INTO documents (public_id, user_id, document_name, file_path, file_hash, upload_date, status, file_scan_status)
-            VALUES (?, ?, 'JAMB Admission Letter', ?, 'fakehash456', DATE_SUB(NOW(), INTERVAL 1200 DAY), 'Approved', 'clean')
+            INSERT INTO documents (public_id, user_id, document_name, file_name, file_path, file_hash, upload_date, status, file_scan_status)
+            VALUES (?, ?, 'JAMB Admission Letter', 'test_admission_letter.pdf', ?, 'fakehash456', DATE_SUB(NOW(), INTERVAL 1200 DAY), 'Approved', 'clean')
         ");
         $stmt->bind_param("sis", $publicIdCore, $this->testUserId, $coreRelPath);
         $stmt->execute();
