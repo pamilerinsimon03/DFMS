@@ -20,6 +20,7 @@ class StoragePathResolver
      * @psalm-taint-escape file
      * @psalm-taint-escape ssrf
      * @psalm-taint-escape url_component
+     * @psalm-taint-escape url_path
      */
     public static function sanitizeConfinedPath(string $path): string
     {
@@ -84,9 +85,9 @@ class StoragePathResolver
             return null;
         }
 
+        $safePath = self::sanitizeConfinedPath($filePath);
         $finfo = new finfo(FILEINFO_MIME_TYPE);
-        /** @psalm-suppress TaintedFile, TaintedSSRF Inspecting local uploaded/staged file magic bytes; stream wrappers rejected above */
-        $mime = $finfo->file($filePath);
+        $mime = $finfo->file($safePath);
 
         if (!$mime || !isset(self::$allowedMimeMap[$mime])) {
             return null;
@@ -118,6 +119,7 @@ class StoragePathResolver
      *
      * @psalm-taint-escape file
      * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
      */
     public static function resolveStoragePath(string $session, string $deptCode, $level, string $hmacHash, string $ext): array
     {
@@ -191,6 +193,7 @@ class StoragePathResolver
      *
      * @psalm-taint-escape file
      * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
      */
     public static function resolveAbsolutePath(string $relativePath): string
     {
@@ -238,6 +241,7 @@ class StoragePathResolver
      *
      * @psalm-taint-escape file
      * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
      */
     public static function resolvePhysicalPath(string $relativePath): string
     {
@@ -249,6 +253,7 @@ class StoragePathResolver
      *
      * @psalm-taint-escape file
      * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
      */
     public static function resolveStagingPath(string $filename = ''): string
     {

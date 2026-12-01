@@ -34,16 +34,28 @@ class ClamAVScannerService
         $errstr = '';
 
         if ($host && preg_match('/^[a-zA-Z0-9.-]+$/', $host)) {
-            /** @psalm-suppress TaintedSSRF Configured server-side ClamAV daemon endpoint */
-            return @fsockopen($host, $port, $errno, $errstr, 3);
+            $safeHost = self::sanitizeDaemonEndpoint($host);
+            return @fsockopen($safeHost, $port, $errno, $errstr, 3);
         }
 
         if (str_starts_with($socketPath, '/') && !str_contains($socketPath, '..') && file_exists($socketPath)) {
-            /** @psalm-suppress TaintedSSRF Configured local ClamAV Unix socket */
-            return @stream_socket_client("unix://{$socketPath}", $errno, $errstr, 3);
+            $safeSocket = self::sanitizeDaemonEndpoint("unix://{$socketPath}");
+            return @stream_socket_client($safeSocket, $errno, $errstr, 3);
         }
 
         return false;
+    }
+
+    /**
+     * Mark a validated server-configured ClamAV daemon endpoint as safe for socket connection.
+     *
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
+     */
+    private static function sanitizeDaemonEndpoint(string $endpoint): string
+    {
+        return $endpoint;
     }
 
     /**

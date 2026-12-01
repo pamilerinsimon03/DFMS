@@ -126,6 +126,15 @@ function getAppBaseUrl(): string {
 }
 
 /**
+ * Validate a cookie name or server-signed cookie value for setcookie().
+ *
+ * @psalm-taint-escape cookie
+ */
+function sanitizeCookieValue(string $value, string $pattern, string $fallback): string {
+    return preg_match($pattern, $value) ? $value : $fallback;
+}
+
+/**
  * Encode data as HTML-safe JSON for HTTP API responses.
  *
  * @param mixed $data
@@ -157,17 +166,14 @@ if (file_exists($settings_file)) {
     if (isset($settings['maintenance_mode']) && $settings['maintenance_mode'] === true) {
         $bypass_token = getenv('MAINTENANCE_BYPASS_TOKEN') ?: null;
         $raw_bypass_cookie = getenv('MAINTENANCE_BYPASS_COOKIE') ?: 'dfms_maintenance_bypass';
-        $bypass_cookie_name = preg_match('/^[a-zA-Z0-9_-]{1,64}$/', $raw_bypass_cookie)
-            ? $raw_bypass_cookie
-            : 'dfms_maintenance_bypass';
+        $bypass_cookie_name = sanitizeCookieValue($raw_bypass_cookie, '/^[a-zA-Z0-9_-]{1,64}$/', 'dfms_maintenance_bypass');
         $salt = getenv('MAINTENANCE_BYPASS_SALT') ?: null;
 
         // 1. Check if bypass token is provided in URL
         if ($bypass_token && $salt && isset($_GET['bypass_maintenance']) && hash_equals($bypass_token, $_GET['bypass_maintenance'])) {
             if (php_sapi_name() !== 'cli') {
                 $_SESSION['maintenance_bypass'] = true;
-                $cookie_value = hash_hmac('sha256', $bypass_token, $salt);
-                /** @psalm-suppress TaintedCookie Cookie name is allowlist-validated via regex; value is server-side HMAC */
+                $cookie_value = sanitizeCookieValue(hash_hmac('sha256', $bypass_token, $salt), '/^[a-f0-9]{64}$/', '');
                 setcookie($bypass_cookie_name, $cookie_value, time() + 86400, '/', '', isset($_SERVER['HTTPS']), true);
                 header("Location: /app/controllers/login.php");
                 exit();

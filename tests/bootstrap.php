@@ -12,6 +12,12 @@ $db_user = $_SERVER['DB_USER'];
 $db_pass = $_SERVER['DB_PASS'];
 $db_name = $_SERVER['DB_NAME']; // Force test database
 
+// Expose in $GLOBALS because PHPUnit 11 includes bootstrap inside a method scope
+$GLOBALS['db_host'] = $db_host;
+$GLOBALS['db_user'] = $db_user;
+$GLOBALS['db_pass'] = $db_pass;
+$GLOBALS['db_name'] = $db_name;
+
 putenv("DB_HOST=$db_host");
 putenv("DB_USER=$db_user");
 putenv("DB_PASS=$db_pass");

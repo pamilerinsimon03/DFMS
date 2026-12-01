@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $target_file = $target_dir . "user_{$user_id}." . $ext;
                 
-                /** @psalm-suppress TaintedFile Upload tmp_name is validated by move_uploaded_file; target uses (int) user_id and literal MIME-mapped extension */
+                /** @psalm-suppress TaintedFile Upload temp file; target uses (int) user_id and literal MIME-mapped extension */
                 if (move_uploaded_file($file['tmp_name'], $target_file)) { // secured with pathinfo and basename
                     $success = "Profile photo updated successfully!";
                 } else {
