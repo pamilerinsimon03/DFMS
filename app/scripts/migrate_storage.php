@@ -72,8 +72,16 @@ while ($doc = $result->fetch_assoc()) {
     $sourceFile = null;
     foreach ($candidates as $cand) {
         if (file_exists($cand) && is_file($cand)) {
-            $sourceFile = realpath($cand);
-            break;
+            $realCand = realpath($cand);
+            if ($realCand !== false) {
+                $normCand = str_replace('\\', '/', $realCand);
+                $normStorage = rtrim(str_replace('\\', '/', $storageRoot), '/');
+                $normRepo = $repoRoot ? rtrim(str_replace('\\', '/', $repoRoot), '/') : '';
+                if (str_starts_with($normCand, $normStorage . '/') || ($normRepo !== '' && str_starts_with($normCand, $normRepo . '/'))) {
+                    $sourceFile = StoragePathResolver::sanitizeConfinedPath($realCand);
+                    break;
+                }
+            }
         }
     }
 

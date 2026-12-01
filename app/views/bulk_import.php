@@ -92,7 +92,7 @@
             <div class="department-list">
                 <?php foreach ($departments as $dept): ?>
                     <div class="department-item">
-                        <strong><?php echo htmlspecialchars($dept['name']); ?></strong>: <?php echo $dept['id']; ?>
+                        <strong><?php echo htmlspecialchars($dept['name']); ?></strong>: <?php echo (int)$dept['id']; ?>
                     </div>
                 <?php endforeach; ?>
             </div>

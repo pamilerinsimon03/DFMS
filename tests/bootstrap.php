@@ -1,10 +1,10 @@
 <?php
 
 // Define environment variables if not present
-if (!isset($_SERVER['DB_HOST'])) $_SERVER['DB_HOST'] = 'localhost';
-if (!isset($_SERVER['DB_USER'])) $_SERVER['DB_USER'] = 'root';
-if (!isset($_SERVER['DB_PASS'])) $_SERVER['DB_PASS'] = '';
-if (!isset($_SERVER['DB_NAME'])) $_SERVER['DB_NAME'] = 'dfms_test';
+if (!isset($_SERVER['DB_HOST'])) $_SERVER['DB_HOST'] = getenv('DB_HOST') ?: 'localhost';
+if (!isset($_SERVER['DB_USER'])) $_SERVER['DB_USER'] = getenv('DB_USER') ?: 'root';
+if (!isset($_SERVER['DB_PASS'])) $_SERVER['DB_PASS'] = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
+if (!isset($_SERVER['DB_NAME'])) $_SERVER['DB_NAME'] = getenv('DB_NAME') ?: 'dfms_test';
 
 // Use specific test database credentials
 $db_host = $_SERVER['DB_HOST'];

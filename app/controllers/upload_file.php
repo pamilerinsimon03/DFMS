@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($isAjax) {
             header('Content-Type: application/json');
-            echo json_encode([
+            echo encodeSafeJson([
                 'success' => $success,
                 'message' => $message,
                 'data' => $data

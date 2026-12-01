@@ -33,7 +33,7 @@ if (!$doc) {
 }
 
 // Success - return data
-echo json_encode([
+echo encodeSafeJson([
     'success' => true,
     'data' => [
         'id' => $doc['public_id'] ?? $doc['id'],

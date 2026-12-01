@@ -107,7 +107,7 @@
                         <td><?php echo htmlspecialchars($doc['session'] ?? 'N/A'); ?></td>
                         <td><?php echo htmlspecialchars($doc['semester']); ?></td>
                         <td><span
-                                class="status <?php echo $status_slug; ?>"><?php echo htmlspecialchars($doc['status']); ?></span>
+                                class="status <?php echo htmlspecialchars($status_slug, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($doc['status']); ?></span>
                         </td>
                         <td class="action-cell">
                             <div class="dropdown-wrapper">
@@ -117,7 +117,7 @@
 
                                 <ul class="dropdown-menu">
                                     <li>
-                                        <a href="/app/controllers/download_document.php?id=<?= $doc['id'] ?>">
+                                        <a href="/app/controllers/download_document.php?id=<?= (int)$doc['id'] ?>">
                                             <img src="/app/src/assets/images/download-icon.png" alt="Download icon" />
                                             Download
                                         </a>

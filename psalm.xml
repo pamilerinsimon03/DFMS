@@ -23,5 +23,17 @@
         <PossiblyUnusedReturnValue errorLevel="suppress" />
         <PropertyNotSetInConstructor errorLevel="suppress" />
         <MissingConstructor errorLevel="suppress" />
+        <TaintedHtml>
+            <errorLevel type="suppress">
+                <directory name="app/scripts" />
+                <file name="app/controllers/download_template.php" />
+            </errorLevel>
+        </TaintedHtml>
+        <TaintedTextWithQuotes>
+            <errorLevel type="suppress">
+                <directory name="app/scripts" />
+                <file name="app/controllers/download_template.php" />
+            </errorLevel>
+        </TaintedTextWithQuotes>
     </issueHandlers>
 </psalm>

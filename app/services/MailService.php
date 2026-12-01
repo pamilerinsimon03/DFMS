@@ -121,13 +121,28 @@ class MailService
         }
 
         // Standard Mail Fallback
+        $safeTo = self::sanitizeHeaderValue((string)$to);
+        $safeSubject = self::sanitizeHeaderValue((string)$subject);
+        $safeFromName = self::sanitizeHeaderValue((string)$config['from_name']);
+        $safeFromEmail = self::sanitizeHeaderValue((string)$config['from_email']);
+
         $headers = [];
         $headers[] = 'MIME-Version: 1.0';
         $headers[] = 'Content-type: text/html; charset=utf-8';
-        $headers[] = 'From: ' . $config['from_name'] . ' <' . $config['from_email'] . '>';
+        $headers[] = 'From: ' . $safeFromName . ' <' . $safeFromEmail . '>';
         $headers[] = 'X-Mailer: PHP/' . phpversion();
 
-        return @mail($to, $subject, $htmlBody, implode("\r\n", $headers));
+        return @mail($safeTo, $safeSubject, $htmlBody, implode("\r\n", $headers));
+    }
+
+    /**
+     * Strip CR/LF control characters to prevent mail header injection.
+     *
+     * @psalm-taint-escape header
+     */
+    private static function sanitizeHeaderValue(string $value): string
+    {
+        return str_replace(["\r", "\n", "\0"], '', $value);
     }
 
     private static function wrapMessage($title, $content)

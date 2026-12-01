@@ -158,9 +158,9 @@ CREATE TABLE `tag_errors` (
 
 
 -- Insert or update Super Admin user
-INSERT INTO `users` (`matric_number`, `password`, `full_name`, `email`, `role`, `department_id`)
-VALUES ('SUPER_ADMIN', '$2y$10$tpsg0ONSXH..0GlQ77sKNuj0M5KBsW6qbc4UhFXMxtYCDnqKBBl3y',
-        'Super Admin', 'super_admin@dfms.com', 'admin', NULL)
+INSERT INTO `users` (`public_id`, `matric_number`, `password`, `full_name`, `level`, `session`, `programme`, `email`, `role`, `department_id`)
+VALUES ('00000000-0000-4000-8000-000000000001', 'SUPER_ADMIN', '$2y$10$tpsg0ONSXH..0GlQ77sKNuj0M5KBsW6qbc4UhFXMxtYCDnqKBBl3y',
+        'Super Admin', 'N/A', '2025/2026', 'System Administration', 'super_admin@dfms.com', 'admin', NULL)
 ON DUPLICATE KEY UPDATE `full_name` = VALUES(`full_name`);
 
 -- ====================================================
@@ -195,25 +195,25 @@ INSERT INTO `departments` (`id`, `name`, `code`) VALUES
   (10, 'Information and Communication Technology', 'ICT')
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `code` = VALUES(`code`);
 
-INSERT INTO `users` (`matric_number`, `password`, `full_name`, `email`, `role`, `department_id`) VALUES
-  ('ADMIN_PSYC', '$2y$10$KuDyQHjFT2vtqdGAQVtjb.PpGQgXGgZlAhAUKCl7AzFOU/Qs9q5hy', 'Psychology Admin', 'psych_admin@dfms.com', 'admin', 2),
-  ('ADMIN_ENG',  '$2y$10$KuDyQHjFT2vtqdGAQVtjb.PpGQgXGgZlAhAUKCl7AzFOU/Qs9q5hy', 'English Admin',   'eng_admin@dfms.com',  'admin', 3),
-  ('ADMIN_SOC',  '$2y$10$KuDyQHjFT2vtqdGAQVtjb.PpGQgXGgZlAhAUKCl7AzFOU/Qs9q5hy', 'Sociology Admin', 'soc_admin@dfms.com',  'admin', 4),
-  ('ADMIN_LING', '$2y$10$KuDyQHjFT2vtqdGAQVtjb.PpGQgXGgZlAhAUKCl7AzFOU/Qs9q5hy', 'Linguistics Admin','ling_admin@dfms.com','admin',5)
+INSERT INTO `users` (`public_id`, `matric_number`, `password`, `full_name`, `level`, `session`, `programme`, `email`, `role`, `department_id`) VALUES
+  ('00000000-0000-4000-8000-000000000002', 'ADMIN_PSYC', '$2y$10$KuDyQHjFT2vtqdGAQVtjb.PpGQgXGgZlAhAUKCl7AzFOU/Qs9q5hy', 'Psychology Admin',  'N/A', '2025/2026', 'Psychology',  'psych_admin@dfms.com', 'admin', 2),
+  ('00000000-0000-4000-8000-000000000003', 'ADMIN_ENG',  '$2y$10$KuDyQHjFT2vtqdGAQVtjb.PpGQgXGgZlAhAUKCl7AzFOU/Qs9q5hy', 'English Admin',     'N/A', '2025/2026', 'English',     'eng_admin@dfms.com',   'admin', 3),
+  ('00000000-0000-4000-8000-000000000004', 'ADMIN_SOC',  '$2y$10$KuDyQHjFT2vtqdGAQVtjb.PpGQgXGgZlAhAUKCl7AzFOU/Qs9q5hy', 'Sociology Admin',   'N/A', '2025/2026', 'Sociology',   'soc_admin@dfms.com',   'admin', 4),
+  ('00000000-0000-4000-8000-000000000005', 'ADMIN_LING', '$2y$10$KuDyQHjFT2vtqdGAQVtjb.PpGQgXGgZlAhAUKCl7AzFOU/Qs9q5hy', 'Linguistics Admin', 'N/A', '2025/2026', 'Linguistics', 'ling_admin@dfms.com',  'admin', 5)
 ON DUPLICATE KEY UPDATE `full_name` = VALUES(`full_name`);
 
 -- Create 10 student users across departments (unactivated by default with mandatory activation tokens)
-INSERT INTO `users` (`matric_number`, `password`, `full_name`, `email`, `level`, `programme`, `program_type`, `mode`, `department_id`, `role`, `is_activated`, `activation_token`, `activation_expires_at`) VALUES
-    ('U123001', '*ACTIVATION_REQUIRED*', 'CS Student One',   'cs.student1@dfms.com', 100, 'Computer Science','Undergraduate','Regular',1,'student', 0, SHA2('seed_U123001', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
-    ('U123002', '*ACTIVATION_REQUIRED*', 'CS Student Two', 'cs.student2@dfms.com', 200, 'Computer Science', 'Undergraduate', 'Regular', 1, 'student', 0, SHA2('seed_U123002', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
-    ('U123003', '*ACTIVATION_REQUIRED*', 'Psychology Student One', 'psych.student1@dfms.com', 300, 'Psychology', 'Undergraduate', 'Regular', 2, 'student', 0, SHA2('seed_U123003', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
-    ('U123004', '*ACTIVATION_REQUIRED*', 'Psychology Student Two', 'psych.student2@dfms.com', 400, 'Psychology', 'Postgraduate', 'Distance Learning', 2, 'student', 0, SHA2('seed_U123004', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
-    ('U123005', '*ACTIVATION_REQUIRED*', 'English Student One', 'eng.student1@dfms.com', 100, 'English', 'Undergraduate', 'Regular', 3, 'student', 0, SHA2('seed_U123005', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
-    ('U123006', '*ACTIVATION_REQUIRED*', 'English Student Two', 'eng.student2@dfms.com', 200, 'English', 'Undergraduate', 'Regular', 3, 'student', 0, SHA2('seed_U123006', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
-    ('U123007', '*ACTIVATION_REQUIRED*', 'Sociology Student One', 'soc.student1@dfms.com', 300, 'Sociology', 'Undergraduate', 'Regular', 4, 'student', 0, SHA2('seed_U123007', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
-    ('U123008', '*ACTIVATION_REQUIRED*', 'Sociology Student Two', 'soc.student2@dfms.com', 400, 'Sociology', 'Postgraduate', 'Distance Learning', 4, 'student', 0, SHA2('seed_U123008', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
-    ('U123009', '*ACTIVATION_REQUIRED*', 'Linguistics Student One', 'ling.student1@dfms.com', 100, 'Linguistics', 'Undergraduate', 'Regular', 5, 'student', 0, SHA2('seed_U123009', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
-    ('U123010', '*ACTIVATION_REQUIRED*', 'Linguistics Student Two', 'ling.student2@dfms.com', 200, 'Linguistics', 'Undergraduate', 'Regular', 5, 'student', 0, SHA2('seed_U123010', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR))
+INSERT INTO `users` (`public_id`, `matric_number`, `password`, `full_name`, `email`, `level`, `session`, `programme`, `program_type`, `mode`, `department_id`, `role`, `is_activated`, `activation_token`, `activation_expires_at`) VALUES
+    ('00000000-0000-4000-8000-000000000101', 'U123001', '*ACTIVATION_REQUIRED*', 'CS Student One',          'cs.student1@dfms.com',    100, '2025/2026', 'Computer Science', 'Undergraduate', 'Regular',           1, 'student', 0, SHA2('seed_U123001', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
+    ('00000000-0000-4000-8000-000000000102', 'U123002', '*ACTIVATION_REQUIRED*', 'CS Student Two',          'cs.student2@dfms.com',    200, '2025/2026', 'Computer Science', 'Undergraduate', 'Regular',           1, 'student', 0, SHA2('seed_U123002', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
+    ('00000000-0000-4000-8000-000000000103', 'U123003', '*ACTIVATION_REQUIRED*', 'Psychology Student One',  'psych.student1@dfms.com', 300, '2025/2026', 'Psychology',       'Undergraduate', 'Regular',           2, 'student', 0, SHA2('seed_U123003', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
+    ('00000000-0000-4000-8000-000000000104', 'U123004', '*ACTIVATION_REQUIRED*', 'Psychology Student Two',  'psych.student2@dfms.com', 400, '2025/2026', 'Psychology',       'Postgraduate',  'Distance Learning', 2, 'student', 0, SHA2('seed_U123004', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
+    ('00000000-0000-4000-8000-000000000105', 'U123005', '*ACTIVATION_REQUIRED*', 'English Student One',     'eng.student1@dfms.com',   100, '2025/2026', 'English',          'Undergraduate', 'Regular',           3, 'student', 0, SHA2('seed_U123005', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
+    ('00000000-0000-4000-8000-000000000106', 'U123006', '*ACTIVATION_REQUIRED*', 'English Student Two',     'eng.student2@dfms.com',   200, '2025/2026', 'English',          'Undergraduate', 'Regular',           3, 'student', 0, SHA2('seed_U123006', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
+    ('00000000-0000-4000-8000-000000000107', 'U123007', '*ACTIVATION_REQUIRED*', 'Sociology Student One',   'soc.student1@dfms.com',   300, '2025/2026', 'Sociology',        'Undergraduate', 'Regular',           4, 'student', 0, SHA2('seed_U123007', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
+    ('00000000-0000-4000-8000-000000000108', 'U123008', '*ACTIVATION_REQUIRED*', 'Sociology Student Two',   'soc.student2@dfms.com',   400, '2025/2026', 'Sociology',        'Postgraduate',  'Distance Learning', 4, 'student', 0, SHA2('seed_U123008', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
+    ('00000000-0000-4000-8000-000000000109', 'U123009', '*ACTIVATION_REQUIRED*', 'Linguistics Student One', 'ling.student1@dfms.com',  100, '2025/2026', 'Linguistics',      'Undergraduate', 'Regular',           5, 'student', 0, SHA2('seed_U123009', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR)),
+    ('00000000-0000-4000-8000-000000000110', 'U123010', '*ACTIVATION_REQUIRED*', 'Linguistics Student Two', 'ling.student2@dfms.com',  200, '2025/2026', 'Linguistics',      'Undergraduate', 'Regular',           5, 'student', 0, SHA2('seed_U123010', 256), DATE_ADD(NOW(), INTERVAL 48 HOUR))
 ON DUPLICATE KEY UPDATE `full_name` = VALUES(`full_name`);
 
 -- Populate documents.department_id from users

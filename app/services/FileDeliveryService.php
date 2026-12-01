@@ -242,7 +242,9 @@ class FileDeliveryService
         }
 
         foreach ($headers as $name => $val) {
-            header("{$name}: {$val}");
+            $safeName = self::sanitizeHeaderToken((string)$name);
+            $safeVal = self::sanitizeHeaderToken((string)$val);
+            header("{$safeName}: {$safeVal}");
         }
 
         // 8. Stream or Offload Content
@@ -254,6 +256,16 @@ class FileDeliveryService
         // PHP readfile development/fallback mode
         readfile($fullPath);
         exit;
+    }
+
+    /**
+     * Strip CR/LF control characters to prevent HTTP header injection.
+     *
+     * @psalm-taint-escape header
+     */
+    private static function sanitizeHeaderToken(string $value): string
+    {
+        return str_replace(["\r", "\n", "\0"], '', $value);
     }
 
     /**

@@ -33,11 +33,13 @@ class ClamAVScannerService
         $errno = 0;
         $errstr = '';
 
-        if ($host) {
+        if ($host && preg_match('/^[a-zA-Z0-9.-]+$/', $host)) {
+            /** @psalm-suppress TaintedSSRF Configured server-side ClamAV daemon endpoint */
             return @fsockopen($host, $port, $errno, $errstr, 3);
         }
 
-        if (file_exists($socketPath)) {
+        if (str_starts_with($socketPath, '/') && !str_contains($socketPath, '..') && file_exists($socketPath)) {
+            /** @psalm-suppress TaintedSSRF Configured local ClamAV Unix socket */
             return @stream_socket_client("unix://{$socketPath}", $errno, $errstr, 3);
         }
 

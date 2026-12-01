@@ -80,7 +80,7 @@ class QualityCheckService
         $prefix = tempnam(sys_get_temp_dir(), 'pdftoppm_');
         @unlink($prefix);
 
-        $cmd = sprintf('"%s" -png -f 1 -l 1 "%s" "%s" 2>&1', $pdftoppm, $filePath, $prefix);
+        $cmd = sprintf('%s -png -f 1 -l 1 %s %s 2>&1', escapeshellarg($pdftoppm), escapeshellarg($filePath), escapeshellarg($prefix));
         @exec($cmd, $out, $ret);
 
         $generated = $prefix . '-1.png';
@@ -276,7 +276,7 @@ class QualityCheckService
         $outFileBase = tempnam(sys_get_temp_dir(), 'ocr_out_');
         @unlink($outFileBase);
 
-        $cmd = sprintf('"%s" "%s" "%s" --psm 3 -l eng tsv 2>&1', $tessPath, $workImage, $outFileBase);
+        $cmd = sprintf('%s %s %s --psm 3 -l eng tsv 2>&1', escapeshellarg($tessPath), escapeshellarg($workImage), escapeshellarg($outFileBase));
         $output = shell_exec($cmd);
 
         if ($isTemp && file_exists($workImage)) {

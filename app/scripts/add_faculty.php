@@ -14,6 +14,7 @@
  */
 
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../models/User.php';
 
 global $conn;
 
@@ -76,8 +77,9 @@ if (!empty($rawDeptIds)) {
 
 if ($adminMatric && $adminPass && $adminName) {
     $passHash = password_hash($adminPass, PASSWORD_DEFAULT);
-    $adminStmt = $conn->prepare("INSERT INTO users (matric_number, password, full_name, email, role, is_admin, faculty_id) VALUES (?, ?, ?, ?, 'faculty_admin', 1, ?) ON DUPLICATE KEY UPDATE full_name=VALUES(full_name), role='faculty_admin', is_admin=1, faculty_id=VALUES(faculty_id)");
-    $adminStmt->bind_param("ssssi", $adminMatric, $passHash, $adminName, $adminEmail, $facultyId);
+    $publicId = User::generateUUID();
+    $adminStmt = $conn->prepare("INSERT INTO users (public_id, matric_number, password, full_name, level, session, programme, email, role, is_admin, faculty_id, is_activated) VALUES (?, ?, ?, ?, 'N/A', '2025/2026', ?, ?, 'faculty_admin', 1, ?, 1) ON DUPLICATE KEY UPDATE full_name=VALUES(full_name), role='faculty_admin', is_admin=1, faculty_id=VALUES(faculty_id)");
+    $adminStmt->bind_param("ssssssi", $publicId, $adminMatric, $passHash, $adminName, $facultyName, $adminEmail, $facultyId);
 
     if ($adminStmt->execute()) {
         echo "   - Faculty Admin Created: {$adminName} ({$adminMatric})\n";

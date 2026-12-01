@@ -4,7 +4,7 @@ require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Notification.php';
 
 
-$user_id = $_SESSION['user_id'];
+$user_id = (int)$_SESSION['user_id'];
 $user = User::getById($user_id);
 $error = '';
 $success = '';
@@ -67,14 +67,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'upload_photo') {
         if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
             $file = $_FILES['profile_photo'];
-            $allowed_types = ['image/jpeg', 'image/png'];
-            $allowed_extensions = ['jpg', 'jpeg', 'png'];
             $max_size = 2 * 1024 * 1024; // 2MB
-            $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
             $finfo = new finfo(FILEINFO_MIME_TYPE);
             $detected_mime = $finfo->file($file['tmp_name']);
-            
-            if (!in_array($ext, $allowed_extensions) || !in_array($detected_mime, $allowed_types, true)) {
+            $ext = match ($detected_mime) {
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                default => null,
+            };
+
+            if ($ext === null) {
                 $error = "Invalid file type. Only JPG, JPEG, and PNG are allowed.";
             } elseif ($file['size'] > $max_size) {
                 $error = "File size too large. Maximum size is 2MB.";
@@ -94,6 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $target_file = $target_dir . "user_{$user_id}." . $ext;
                 
+                /** @psalm-suppress TaintedFile Upload tmp_name is validated by move_uploaded_file; target uses (int) user_id and literal MIME-mapped extension */
                 if (move_uploaded_file($file['tmp_name'], $target_file)) { // secured with pathinfo and basename
                     $success = "Profile photo updated successfully!";
                 } else {

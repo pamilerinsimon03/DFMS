@@ -17,10 +17,11 @@ if (
     || (isset($_SERVER['SERVER_NAME']) && in_array($_SERVER['SERVER_NAME'], ['localhost', '127.0.0.1', '::1'], true))
     || (isset($_SERVER['HTTP_HOST']) && in_array(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST']), ['localhost', '127.0.0.1', '::1'], true))
 ) {
-    // Local machine
-    $db_host = 'localhost';
-    $db_user = 'root';
-    $db_pass = '';
+    // Local machine (still honor explicit CI/CLI environment variables)
+    $db_host = $_SERVER['DB_HOST'] ?? (getenv('DB_HOST') ?: 'localhost');
+    $db_user = $_SERVER['DB_USER'] ?? (getenv('DB_USER') ?: 'root');
+    $env_pass = getenv('DB_PASS');
+    $db_pass = $_SERVER['DB_PASS'] ?? ($env_pass !== false ? $env_pass : '');
     $db_name = $_SERVER['DB_NAME'] ?? (getenv('DB_NAME') ?: 'dfms_local');
 } else {
     // Live server - use environment variables
@@ -93,6 +94,49 @@ function requireCSRFToken(): void {
     CSRFProtection::enforce();
 }
 
+/**
+ * Validate and untaint a base URL (scheme strictly http/https, hostname allowlisted).
+ *
+ * @psalm-taint-escape url_scheme
+ * @psalm-taint-escape html
+ * @psalm-taint-escape has_quotes
+ */
+function sanitizeBaseUrl(string $url): string {
+    $trimmed = rtrim($url, '/');
+    if (preg_match('#^https?://[a-zA-Z0-9.-]+(?::\d+)?$#', $trimmed)) {
+        return $trimmed;
+    }
+    return 'http://localhost';
+}
+
+/**
+ * Return a validated application base URL (prevents Host header injection and URL scheme spoofing).
+ */
+function getAppBaseUrl(): string {
+    if (defined('APP_URL') && is_string(APP_URL)) {
+        return sanitizeBaseUrl(APP_URL);
+    }
+    $envUrl = getenv('APP_URL') ?: ($_ENV['APP_URL'] ?? '');
+    if (is_string($envUrl) && $envUrl !== '') {
+        return sanitizeBaseUrl($envUrl);
+    }
+    $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+    $candidateHost = $_SERVER['SERVER_NAME'] ?? ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    return sanitizeBaseUrl($protocol . (is_string($candidateHost) ? $candidateHost : 'localhost'));
+}
+
+/**
+ * Encode data as HTML-safe JSON for HTTP API responses.
+ *
+ * @param mixed $data
+ * @psalm-taint-escape html
+ * @psalm-taint-escape has_quotes
+ */
+function encodeSafeJson($data, int $flags = 0): string {
+    $encoded = json_encode($data, $flags | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    return $encoded !== false ? $encoded : '{}';
+}
+
 // Global Lifecycle Enforcement: Dual-tier Rate Limiting and CSRF Protection
 if (php_sapi_name() !== 'cli' || defined('ENABLE_HTTP_SECURITY_IN_TESTS')) {
     require_once __DIR__ . '/../services/RateLimiter.php';
@@ -112,7 +156,10 @@ if (file_exists($settings_file)) {
     $settings = json_decode(file_get_contents($settings_file), true);
     if (isset($settings['maintenance_mode']) && $settings['maintenance_mode'] === true) {
         $bypass_token = getenv('MAINTENANCE_BYPASS_TOKEN') ?: null;
-        $bypass_cookie_name = getenv('MAINTENANCE_BYPASS_COOKIE') ?: 'dfms_maintenance_bypass';
+        $raw_bypass_cookie = getenv('MAINTENANCE_BYPASS_COOKIE') ?: 'dfms_maintenance_bypass';
+        $bypass_cookie_name = preg_match('/^[a-zA-Z0-9_-]{1,64}$/', $raw_bypass_cookie)
+            ? $raw_bypass_cookie
+            : 'dfms_maintenance_bypass';
         $salt = getenv('MAINTENANCE_BYPASS_SALT') ?: null;
 
         // 1. Check if bypass token is provided in URL
@@ -120,6 +167,7 @@ if (file_exists($settings_file)) {
             if (php_sapi_name() !== 'cli') {
                 $_SESSION['maintenance_bypass'] = true;
                 $cookie_value = hash_hmac('sha256', $bypass_token, $salt);
+                /** @psalm-suppress TaintedCookie Cookie name is allowlist-validated via regex; value is server-side HMAC */
                 setcookie($bypass_cookie_name, $cookie_value, time() + 86400, '/', '', isset($_SERVER['HTTPS']), true);
                 header("Location: /app/controllers/login.php");
                 exit();

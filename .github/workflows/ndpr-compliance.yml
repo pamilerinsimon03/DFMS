@@ -16,7 +16,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
     
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
@@ -81,7 +81,7 @@ jobs:
         echo "- Audit Logging: ${{ job.status }}" >> ndpr-compliance.md
     
     - name: Upload compliance report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
         name: ndpr-compliance-report
         path: ndpr-compliance.md

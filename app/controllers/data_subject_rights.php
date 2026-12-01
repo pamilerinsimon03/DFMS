@@ -84,8 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Clear buffer, set response headers, and output portable JSON
             ob_clean();
             header('Content-Type: application/json; charset=utf-8');
-            header('Content-Disposition: attachment; filename="personal_data_export_' . ($_SESSION['user_id']) . '.json"');
-            echo json_encode($exportData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+            header('Content-Disposition: attachment; filename="personal_data_export_' . (int)$_SESSION['user_id'] . '.json"');
+            echo encodeSafeJson($exportData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
             exit();
             
         case 'rectify_data':

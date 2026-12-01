@@ -104,7 +104,7 @@
             <select name="department">
                 <option value="">All Departments</option>
                 <?php foreach ($available_departments as $dept): ?>
-                <option value="<?php echo $dept['id']; ?>"
+                <option value="<?php echo (int)$dept['id']; ?>"
                     <?php echo (isset($filter_department_id) && (int)$filter_department_id === (int)$dept['id']) ? 'selected' : ''; ?>>
                     <?php echo htmlspecialchars($dept['name']); ?>
                 </option>

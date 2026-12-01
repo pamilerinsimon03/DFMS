@@ -96,7 +96,7 @@
             <select name="department">
                 <option value="">All Departments</option>
                 <?php foreach ($available_departments as $dept): ?>
-                <option value="<?php echo $dept['id']; ?>"
+                <option value="<?php echo (int)$dept['id']; ?>"
                     <?php echo (isset($department_id) && (int)$department_id === (int)$dept['id']) ? 'selected' : ''; ?>>
                     <?php echo htmlspecialchars($dept['name']); ?>
                 </option>
@@ -179,7 +179,7 @@
                         <td><a href="/app/controllers/verification_detail.php?doc_id=<?php echo htmlspecialchars($doc['public_id'] ?? $doc['id']); ?>"
                                 class="doc-link"><?php echo htmlspecialchars($doc['document_name']); ?></a></td>
                         <td><?php echo date('M d, Y', strtotime($doc['upload_date'] ?? 'now')); ?></td>
-                        <td class="td-status <?php echo $status_slug; ?>">
+                        <td class="td-status <?php echo htmlspecialchars($status_slug, ENT_QUOTES, 'UTF-8'); ?>">
                             <div class="status-wrapper">
                                 <span class="status-dot"></span>
                                 <span class="status-text"><?php echo htmlspecialchars($doc['status']); ?></span>

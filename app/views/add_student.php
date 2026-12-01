@@ -65,7 +65,7 @@
                         <select id="department_id" name="department_id" required>
                             <option value="">Select Department</option>
                             <?php foreach ($departments as $dept): ?>
-                                <option value="<?php echo $dept['id']; ?>" 
+                                <option value="<?php echo (int)$dept['id']; ?>" 
                                         <?php echo (isset($_POST['department_id']) && $_POST['department_id'] == $dept['id']) ? 'selected' : ''; ?>>
                                     <?php echo htmlspecialchars($dept['name']); ?>
                                 </option>
@@ -188,7 +188,7 @@
                 <div class="department-list">
                     <?php foreach ($departments as $dept): ?>
                         <div class="department-item">
-                            <strong><?php echo htmlspecialchars($dept['name']); ?></strong>: <?php echo $dept['id']; ?>
+                            <strong><?php echo htmlspecialchars($dept['name']); ?></strong>: <?php echo (int)$dept['id']; ?>
                         </div>
                     <?php endforeach; ?>
                 </div>

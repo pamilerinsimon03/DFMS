@@ -102,7 +102,7 @@
                 <td class="td-name" data-label="Name"><span class="cell-value"><?php echo htmlspecialchars($doc['document_name']); ?></span></td>
                 <td class="td-document" data-label="Document"><span class="cell-value truncate"><?php echo htmlspecialchars(basename($doc['file_path'])); ?></span></td>
                 <td class="td-date" data-label="Date"><span class="cell-value"><?php echo date('d/m/Y', strtotime($doc['created_at'])); ?></span></td>
-                <td class="td-status <?php echo strtolower(str_replace(' ', '-', $doc['status'])); ?>" data-label="Status">
+                <td class="td-status <?php echo htmlspecialchars(strtolower(str_replace(' ', '-', $doc['status'])), ENT_QUOTES, 'UTF-8'); ?>" data-label="Status">
                     <span class="status-wrapper">
                         <span class="status-dot"></span>
                         <span class="status-text">
@@ -120,10 +120,10 @@
                     <form action="/app/controllers/uploads.php?tab=<?php echo htmlspecialchars($tab); ?>" method="POST"
                         enctype="multipart/form-data" style="display: inline;">
                         <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
-                        <input type="hidden" name="reupload_id" value="<?php echo $doc['id']; ?>">
-                        <input type="file" id="reupload-<?php echo $doc['id']; ?>" name="file"
+                        <input type="hidden" name="reupload_id" value="<?php echo (int)$doc['id']; ?>">
+                        <input type="file" id="reupload-<?php echo (int)$doc['id']; ?>" name="file"
                             accept=".pdf,.jpg,.jpeg,.png" required style="display: none;" onchange="this.form.submit()">
-                        <label for="reupload-<?php echo $doc['id']; ?>" class="btn-danger">
+                        <label for="reupload-<?php echo (int)$doc['id']; ?>" class="btn-danger">
                             Reupload Document
                         </label>
                     </form>

@@ -21,16 +21,15 @@ if ($mode === 'request' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         
         PasswordReset::create($user['id'], $hashed_token);
         
-        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $reset_link = $protocol . $host . "/app/controllers/reset_password.php?token=" . $raw_token;
+        $reset_link = getAppBaseUrl() . "/app/controllers/reset_password.php?token=" . urlencode($raw_token);
+        $safe_reset_link = htmlspecialchars($reset_link, ENT_QUOTES, 'UTF-8');
 
         $subject = "Password Reset Request - DFMS Portal";
         $html_content = "
-            <p>Dear " . htmlspecialchars($user['full_name']) . ",</p>
+            <p>Dear " . htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') . ",</p>
             <p>You requested a password reset for your DFMS portal account.</p>
             <p>Click the link below to set a new password. This link will expire in 15 minutes:</p>
-            <p><a href='{$reset_link}' style='padding: 10px 20px; background: #01017A; color: white; text-decoration: none; border-radius: 5px; display: inline-block;'>Reset Password</a></p>
+            <p><a href='{$safe_reset_link}' style='padding: 10px 20px; background: #01017A; color: white; text-decoration: none; border-radius: 5px; display: inline-block;'>Reset Password</a></p>
             <p>If you did not request this, please ignore this email.</p>
         ";
 

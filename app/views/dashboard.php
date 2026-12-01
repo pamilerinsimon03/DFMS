@@ -109,7 +109,7 @@
                     </div>
                     <div class="file-details">
                         <div class="file-name"><?php echo htmlspecialchars($doc['document_name']); ?></div>
-                        <div class="file-status <?php echo strtolower($doc['status']); ?>" 
+                        <div class="file-status <?php echo htmlspecialchars(strtolower($doc['status']), ENT_QUOTES, 'UTF-8'); ?>" 
                              <?php if ($doc['status'] === 'Rejected' && !empty($doc['rejection_reason'])): ?>
                              title="Reason: <?php echo htmlspecialchars($doc['rejection_reason']); ?>"
                              <?php endif; ?>>

@@ -107,7 +107,7 @@ if (isset($_GET['ajax']) || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtol
             <td><?php echo htmlspecialchars($doc['level']); ?></td>
             <td><a href="/app/controllers/verification_detail.php?doc_id=<?php echo htmlspecialchars($doc['public_id'] ?? $doc['id']); ?>" class="doc-link"><?php echo htmlspecialchars($doc['document_name']); ?></a></td>
             <td><?php echo date('M d, Y', strtotime($doc['upload_date'])); ?></td>
-            <td class="td-status <?php echo $status_slug; ?>">
+            <td class="td-status <?php echo htmlspecialchars($status_slug, ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="status-wrapper">
                     <span class="status-dot"></span>
                     <span class="status-text"><?php echo htmlspecialchars($doc['status']); ?></span>

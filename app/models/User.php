@@ -161,13 +161,13 @@ class User {
             $activation_url = null;
             if (!empty($student_data['email'])) {
                 require_once __DIR__ . '/../services/MailService.php';
-                $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
-                $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-                $activation_url = $protocol . $host . "/app/controllers/activate.php?token=" . $activation_token;
-                $msg = "<p>Dear " . htmlspecialchars($student_data['full_name']) . ",</p>"
+                $baseUrl = function_exists('getAppBaseUrl') ? getAppBaseUrl() : 'http://localhost';
+                $activation_url = $baseUrl . "/app/controllers/activate.php?token=" . urlencode($activation_token);
+                $safe_activation_url = htmlspecialchars($activation_url, ENT_QUOTES, 'UTF-8');
+                $msg = "<p>Dear " . htmlspecialchars($student_data['full_name'], ENT_QUOTES, 'UTF-8') . ",</p>"
                      . "<p>Your DFMS Student Portal account has been created.</p>"
                      . "<p>Please click the link below to set your secure password and activate your account:</p>"
-                     . "<p><a href='{$activation_url}' style='padding:10px 20px; background:#4f46e5; color:white; text-decoration:none; border-radius:5px; display:inline-block;'>Activate Account</a></p>"
+                     . "<p><a href='{$safe_activation_url}' style='padding:10px 20px; background:#4f46e5; color:white; text-decoration:none; border-radius:5px; display:inline-block;'>Activate Account</a></p>"
                      . "<p>This activation link is valid for 48 hours and can only be used once.</p>";
                 MailService::queue($student_data['email'], 'Activate Your DFMS Account', $msg);
             }
@@ -212,12 +212,12 @@ class User {
 
             if (!empty($email)) {
                 require_once __DIR__ . '/../services/MailService.php';
-                $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
-                $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-                $actUrl = $protocol . $host . "/app/controllers/activate.php?token=" . $token;
-                $msg = "<p>Dear " . htmlspecialchars($s['full_name']) . ",</p>"
+                $baseUrl = function_exists('getAppBaseUrl') ? getAppBaseUrl() : 'http://localhost';
+                $actUrl = $baseUrl . "/app/controllers/activate.php?token=" . urlencode($token);
+                $safeActUrl = htmlspecialchars($actUrl, ENT_QUOTES, 'UTF-8');
+                $msg = "<p>Dear " . htmlspecialchars($s['full_name'], ENT_QUOTES, 'UTF-8') . ",</p>"
                      . "<p>Your DFMS account has been provisioned. Please activate your account:</p>"
-                     . "<p><a href='{$actUrl}'>Activate Account</a></p>"
+                     . "<p><a href='{$safeActUrl}'>Activate Account</a></p>"
                      . "<p>This link expires in 48 hours.</p>";
                 MailService::queue($email, 'Activate Your DFMS Account', $msg);
             }
@@ -300,8 +300,7 @@ class User {
         $updated_count = 0;
         $errors = [];
         require_once __DIR__ . '/../services/MailService.php';
-        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $baseUrl = function_exists('getAppBaseUrl') ? getAppBaseUrl() : 'http://localhost';
         
         foreach ($students as $student) {
             $newToken = bin2hex(random_bytes(32));
@@ -312,10 +311,11 @@ class User {
             if ($stmt->execute()) {
                 $updated_count++;
                 if (!empty($student['email'])) {
-                    $actUrl = $protocol . $host . "/app/controllers/activate.php?token=" . $newToken;
-                    $msg = "<p>Dear " . htmlspecialchars($student['full_name']) . ",</p>"
+                    $actUrl = $baseUrl . "/app/controllers/activate.php?token=" . urlencode($newToken);
+                    $safeActUrl = htmlspecialchars($actUrl, ENT_QUOTES, 'UTF-8');
+                    $msg = "<p>Dear " . htmlspecialchars($student['full_name'], ENT_QUOTES, 'UTF-8') . ",</p>"
                          . "<p>Your DFMS account activation token has been refreshed. Please activate your account:</p>"
-                         . "<p><a href='{$actUrl}'>Activate Account</a></p>"
+                         . "<p><a href='{$safeActUrl}'>Activate Account</a></p>"
                          . "<p>This link expires in 48 hours.</p>";
                     MailService::queue($student['email'], 'Activate Your DFMS Account', $msg);
                 }
@@ -680,14 +680,15 @@ class User {
         return $emails;
     }
 
-    public static function getProfilePicture($user_id) {
+    public static function getProfilePicture($user_id): string {
+        $safeId = (int)$user_id;
         $target_dir = __DIR__ . '/../src/assets/uploads/profile_pictures/';
         $web_path = '/app/src/assets/uploads/profile_pictures/';
         
         $extensions = ['jpg', 'jpeg', 'png'];
         foreach ($extensions as $ext) {
-            if (file_exists($target_dir . "user_{$user_id}.{$ext}")) {
-                return $web_path . "user_{$user_id}.{$ext}?v=" . time();
+            if (file_exists($target_dir . "user_{$safeId}.{$ext}")) {
+                return $web_path . "user_{$safeId}.{$ext}?v=" . time();
             }
         }
         

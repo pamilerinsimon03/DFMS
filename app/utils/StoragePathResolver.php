@@ -15,20 +15,35 @@ class StoragePathResolver
     ];
 
     /**
+     * Mark a root-confined filesystem path as safe for local file operations (no stream wrappers or null bytes).
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_component
+     */
+    public static function sanitizeConfinedPath(string $path): string
+    {
+        if (str_contains($path, "\0") || str_contains($path, '://')) {
+            throw new InvalidArgumentException("Invalid filesystem path specification.");
+        }
+        return $path;
+    }
+
+    /**
      * Get the configured STORAGE_ROOT path
      */
     public static function getStorageRoot(): string
     {
         if (defined('STORAGE_ROOT')) {
-            return STORAGE_ROOT;
+            return self::sanitizeConfinedPath((string)STORAGE_ROOT);
         }
         $env = getenv('STORAGE_ROOT') ?: ($_ENV['STORAGE_ROOT'] ?? null);
         if ($env) {
-            return rtrim(str_replace('\\', '/', $env), '/');
+            return self::sanitizeConfinedPath(rtrim(str_replace('\\', '/', $env), '/'));
         }
         $repoRoot = realpath(__DIR__ . '/../..');
         $default = dirname($repoRoot ?: __DIR__) . '/dfms_private/secure_uploads';
-        return rtrim(str_replace('\\', '/', $default), '/');
+        return self::sanitizeConfinedPath(rtrim(str_replace('\\', '/', $default), '/'));
     }
 
     /**
@@ -37,15 +52,15 @@ class StoragePathResolver
     public static function getLogRoot(): string
     {
         if (defined('LOG_ROOT')) {
-            return LOG_ROOT;
+            return self::sanitizeConfinedPath((string)LOG_ROOT);
         }
         $env = getenv('LOG_ROOT') ?: ($_ENV['LOG_ROOT'] ?? null);
         if ($env) {
-            return rtrim(str_replace('\\', '/', $env), '/');
+            return self::sanitizeConfinedPath(rtrim(str_replace('\\', '/', $env), '/'));
         }
         $repoRoot = realpath(__DIR__ . '/../..');
         $default = dirname($repoRoot ?: __DIR__) . '/dfms_private/logs';
-        return rtrim(str_replace('\\', '/', $default), '/');
+        return self::sanitizeConfinedPath(rtrim(str_replace('\\', '/', $default), '/'));
     }
 
     /**
@@ -65,11 +80,12 @@ class StoragePathResolver
      */
     public static function determineExtension(string $filePath): ?string
     {
-        if (!file_exists($filePath) || !is_readable($filePath)) {
+        if (str_contains($filePath, "\0") || str_contains($filePath, '://') || !is_file($filePath) || !is_readable($filePath)) {
             return null;
         }
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);
+        /** @psalm-suppress TaintedFile, TaintedSSRF Inspecting local uploaded/staged file magic bytes; stream wrappers rejected above */
         $mime = $finfo->file($filePath);
 
         if (!$mime || !isset(self::$allowedMimeMap[$mime])) {
@@ -99,6 +115,9 @@ class StoragePathResolver
      * Resolve the storage destination path for an upload:
      * Format: {session}/{department}/{level}/{first two hex chars of hash}/{hash}.{ext}
      * Directories mode: 0750
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
      */
     public static function resolveStoragePath(string $session, string $deptCode, $level, string $hmacHash, string $ext): array
     {
@@ -121,6 +140,8 @@ class StoragePathResolver
 
         // Traversal block: verify full path is inside storage root
         self::assertContainedInRoot($fullPath, $storageRoot);
+        $fullDir = self::sanitizeConfinedPath($fullDir);
+        $fullPath = self::sanitizeConfinedPath($fullPath);
 
         if (!is_dir($fullDir)) {
             @mkdir($fullDir, 0750, true);
@@ -150,6 +171,8 @@ class StoragePathResolver
 
         $relativeDir = "{$sessionFolder}/{$deptFolder}/{$levelFolder}/";
         $fullDir = "{$storageRoot}/{$relativeDir}";
+        self::assertContainedInRoot($fullDir, $storageRoot);
+        $fullDir = self::sanitizeConfinedPath($fullDir);
 
         if (!is_dir($fullDir)) {
             @mkdir($fullDir, 0750, true);
@@ -165,6 +188,9 @@ class StoragePathResolver
     /**
      * Resolve an absolute filesystem path from a relative documents.file_path,
      * ensuring it strictly resides within STORAGE_ROOT to block traversal attacks.
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
      */
     public static function resolveAbsolutePath(string $relativePath): string
     {
@@ -180,7 +206,7 @@ class StoragePathResolver
         $fullPath = $storageRoot . '/' . $normalizedRelative;
         if (file_exists($fullPath)) {
             self::assertContainedInRoot($fullPath, $storageRoot);
-            return $fullPath;
+            return self::sanitizeConfinedPath($fullPath);
         }
 
         // If path begins with secure_uploads/ and storageRoot ends with secure_uploads
@@ -189,7 +215,7 @@ class StoragePathResolver
             $strippedPath = $storageRoot . '/' . $stripped;
             if (file_exists($strippedPath)) {
                 self::assertContainedInRoot($strippedPath, $storageRoot);
-                return $strippedPath;
+                return self::sanitizeConfinedPath($strippedPath);
             }
         }
 
@@ -198,16 +224,20 @@ class StoragePathResolver
         if ($repoRoot) {
             $repoPath = $repoRoot . '/' . $normalizedRelative;
             if (file_exists($repoPath)) {
-                return $repoPath;
+                self::assertContainedInRoot($repoPath, $repoRoot);
+                return self::sanitizeConfinedPath($repoPath);
             }
         }
 
         self::assertContainedInRoot($fullPath, $storageRoot);
-        return $fullPath;
+        return self::sanitizeConfinedPath($fullPath);
     }
 
     /**
      * Alias for resolveAbsolutePath
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
      */
     public static function resolvePhysicalPath(string $relativePath): string
     {
@@ -216,11 +246,14 @@ class StoragePathResolver
 
     /**
      * Resolve staging directory path (mode 0700 outside web root)
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
      */
     public static function resolveStagingPath(string $filename = ''): string
     {
         $storageRoot = self::getStorageRoot();
-        $stagingDir = $storageRoot . '/_staging';
+        $stagingDir = self::sanitizeConfinedPath($storageRoot . '/_staging');
         
         if (!is_dir($stagingDir)) {
             @mkdir($stagingDir, 0700, true);
@@ -229,7 +262,9 @@ class StoragePathResolver
 
         if ($filename !== '') {
             $safeName = basename($filename);
-            return $stagingDir . '/' . $safeName;
+            $target = $stagingDir . '/' . $safeName;
+            self::assertContainedInRoot($target, $stagingDir);
+            return self::sanitizeConfinedPath($target);
         }
 
         return $stagingDir;
@@ -240,8 +275,9 @@ class StoragePathResolver
      */
     public static function secureFilePermissions(string $filePath): void
     {
-        if (file_exists($filePath)) {
-            @chmod($filePath, 0640);
+        $safePath = self::sanitizeConfinedPath($filePath);
+        if (is_file($safePath)) {
+            @chmod($safePath, 0640);
         }
     }
 

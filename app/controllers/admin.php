@@ -79,7 +79,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && isset($_
     ]);
     
     Document::updateStatus($doc_id, $action, $_POST['rejection_reason'] ?? null, $user);
-    header("Location: " . $_SERVER['REQUEST_URI']);
+    $redirectParams = [];
+    if ($requested_dept !== null) {
+        $redirectParams['department'] = $requested_dept;
+    }
+    if (isset($_GET['start_date']) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string)$_GET['start_date'], $mStart)) {
+        $redirectParams['start_date'] = sprintf('%04d-%02d-%02d', (int)$mStart[1], (int)$mStart[2], (int)$mStart[3]);
+    }
+    if (isset($_GET['end_date']) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string)$_GET['end_date'], $mEnd)) {
+        $redirectParams['end_date'] = sprintf('%04d-%02d-%02d', (int)$mEnd[1], (int)$mEnd[2], (int)$mEnd[3]);
+    }
+    $redirectUrl = '/app/controllers/admin.php' . (!empty($redirectParams) ? '?' . http_build_query($redirectParams) : '');
+    header("Location: " . $redirectUrl);
     exit();
 }
 

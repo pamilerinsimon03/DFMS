@@ -17,7 +17,9 @@ if (!$rawUserId) {
     header("HTTP/1.1 400 Bad Request"); exit("User ID required");
 }
 
-$status = $_GET['status'] ?? 'all';
+$allowedStatuses = ['all', 'Approved', 'Pending Approval', 'Pending Quality Check', 'Rejected'];
+$rawStatus = $_GET['status'] ?? 'all';
+$status = in_array($rawStatus, $allowedStatuses, true) ? $rawStatus : 'all';
 
 // Enforce administrative access boundaries by role and department/faculty scope
 $current_user = User::getById($_SESSION['user_id']);
@@ -72,9 +74,16 @@ if ($zip->status !== ZIPARCHIVE::ER_OK) {
     exit("ZIP close failed with status {$zip->status}");
 }
 
+$safeStatusSlug = match ($status) {
+    'Approved'              => 'Approved',
+    'Pending Approval'      => 'Pending_Approval',
+    'Pending Quality Check' => 'Pending_Quality_Check',
+    'Rejected'              => 'Rejected',
+    default                 => 'all',
+};
 header('Content-Type: application/zip');
 header('Content-Disposition: attachment; filename="student_'
-    . $user_id . '_' . str_replace(' ', '_', $status) . '.zip"');
+    . (int)$user_id . '_' . $safeStatusSlug . '.zip"');
 header('Content-Length: ' . filesize($tmpFile));
 header('Pragma: public');
 header('Cache-Control: must-revalidate');
